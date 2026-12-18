@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toilet Near Me - Surabaya ITS</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/pages.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Indie+Flower&family=Shadows+Into+Light&family=Dancing+Script:wght@600;700&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <div id="map"></div>
+
+  <header class="header">
+    <h1 class="header-title"><i class="fa-solid fa-toilet header-icon" aria-hidden="true"></i> Toilet Near Me.</h1>
+    <div class=" header-actions">
+      <a href="report.html" class="btn btn-primary hidden" id="reportToiletBtn">Buat Laporan</a>
+      <a href="login.html" class="btn btn-secondary" id="guestLoginBtn">Login</a>
+
+      <div class="profile-dropdown hidden" id="profileDropdown">
+        <button class="profile-avatar-btn" id="profileBtn" title="Menu Akun">
+          <img src="" alt="Avatar" id="headerAvatar" class="avatar-circle-img">
+        </button>
+        <div class="profile-menu" id="profileMenu">
+          <div class="profile-menu-greeting" id="profileGreeting">
+            Hello, <span id="displayName">User</span>!
+          </div>
+          <a href="my-reports.html" class="profile-menu-item" id="myReportsBtn">
+            <i class="fa-solid fa-clipboard-list" style="margin-right: 8px; color: #2e8dcc;"></i>
+            Laporanku</a>
+          <a href="../admin/admin.html" class="profile-menu-item hidden" id="adminDashboardBtn">
+            <i class="fa-solid fa-shield-halved" style="margin-right: 8px; color: #2878ae;"></i>
+            Dashboard Admin</a>
+          <button class="profile-menu-item" id="logoutBtn" style="width:100%;">
+            <i class="fa-solid fa-right-from-bracket" style="margin-right: 8px; color: #b89ba6;"></i>
+            Keluar</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="warning-banner" id="warningBanner">
+    ⚠️ Toilet Near Me saat ini fokus pada area Surabaya (Sekitar Kampus ITS)
+  </div>
+
+  <div class="search-filter-bar">
+    <div class="search-input-wrapper">
+      <input type="text" class="input" id="searchInput" placeholder="Cari toilet atau lokasi..."
+        style="margin-bottom: 0;">
+    </div>
+    <div class="filter-dropdown">
+      <button class="filter-dropdown-btn" id="filterDropdownBtn">
+        Pilih Filter
+        <span>▼</span>
+      </button>
+      <div class="filter-options" id="filterOptions">
+        <label class="filter-option">
+          <input type="checkbox" data-filter="gratis"> Gratis
+        </label>
+        <label class="filter-option">
+          <input type="checkbox" data-filter="staff_only"> Staff Only
+        </label>
+        <label class="filter-option">
+          <input type="checkbox" data-filter="difabel"> Akses Difabel
+        </label>
+        <label class="filter-option">
+          <input type="checkbox" data-filter="wanita"> Toilet Wanita
+        </label>
+        <label class="filter-option">
+          <input type="checkbox" data-filter="pria"> Toilet Pria
+        </label>
+        <label class="filter-option">
+          <input type="checkbox" data-filter="duduk"> Duduk
+        </label>
+      </div>
+    </div>
+    <p class="register-cta" id="registerCta">
+      <span class="register-cta-message">Menemukan toilet yang belum terdaftar?</span>
+      <a href="login.html">Daftarkan lokasi di sini.</a>
+    </p>
+    <div id="emptyStateBanner" class="empty-state-banner" role="status" aria-live="polite">
+      <span class="empty-state-icon" aria-hidden="true">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </span>
+      <span>Maaf, tidak ada toilet yang cocok dengan pencarian atau filter Anda.</span>
+    </div>
+  </div>
+
+  <button class="my-location-btn" id="myLocationBtn" title="Lokasi Saya">
+    <i class="fa-solid fa-location-crosshairs"></i>
+  </button>
+
+  <div class="toilet-detail-panel" id="toiletDetailPanel">
+    <div class="toilet-detail-header">
+      <img src="" alt="Toilet" class="toilet-detail-image" id="detailImage">
+      <button class="toilet-detail-close" id="detailCloseBtn">×</button>
+    </div>
+    <div class="toilet-detail-body">
+      <h3 class="toilet-detail-name" id="detailName"></h3>
+      <p class="toilet-detail-address" id="detailAddress"></p>
+
+      <div class="toilet-detail-info" id="detailInfo"></div>
+
+      <div class="toilet-detail-facilities">
+        <h4 class="toilet-detail-facilities-title">Fasilitas</h4>
+        <div class="facility-tags" id="facilityTags"></div>
+      </div>
+
+      <div class="toilet-detail-photos">
+        <h4 class="toilet-detail-photos-title">Foto Lainnya</h4>
+        <div class="photo-grid" id="photoGrid"></div>
+      </div>
+
+      <button class="btn btn-primary w-full mt-2" id="viewLocationBtn">🗺️ Pusatkan di Peta</button>
+
+      <button class="btn w-full mt-1" id="routeBtnDesktop"
+        style="background-color: #4285F4; color: white; border: none;">
+        Buka Rute (Google Maps)
+      </button>
+    </div>
+  </div>
+
+  <div class="bottom-sheet" id="bottomSheet">
+    <div class="toilet-detail-body">
+      <div class="toilet-detail-header" style="height: 140px;">
+        <img src="" alt="Toilet" class="toilet-detail-image" id="mobileDetailImage">
+        <button class="toilet-detail-close" id="mobileDetailCloseBtn">×</button>
+      </div>
+      <h3 class="toilet-detail-name" id="mobileDetailName"></h3>
+      <p class="toilet-detail-address" id="mobileDetailAddress"></p>
+      <div class="toilet-detail-info" id="mobileDetailInfo"></div>
+      <div class="toilet-detail-facilities">
+        <h4 class="toilet-detail-facilities-title">Fasilitas</h4>
+        <div class="facility-tags" id="mobileFacilityTags"></div>
+      </div>
+      <button class="btn w-full mt-2" id="routeBtnMobile"
+        style="background-color: #4285F4; color: white; border: none; margin-top: 16px;">
+        Buka Rute (Google Maps)
+      </button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="settingsModalOverlay">
+    <div class="modal-card">
+      <div class="modal-header-nav">
+        <h3 class="modal-brand-title">⚙️ Pengaturan Akun</h3>
+        <button type="button" class="modal-back-btn" id="closeSettingsBtn">&times;</button>
+      </div>
+      <form id="settingsForm">
+        <div class="avatar-edit-preview-wrapper">
+          <img src="" alt="Avatar" id="settingsAvatarPreview" class="avatar-edit-preview">
+          <label for="avatarInput" class="avatar-upload-label">Ganti Foto Profil</label>
+          <input type="file" id="avatarInput" accept="image/*" class="hidden">
+        </div>
+        <div class="input-group">
+          <label for="settingsName">Nama Tampilan</label>
+          <input type="text" id="settingsName" class="input" placeholder="Nama Anda" required>
+        </div>
+        <div class="input-group">
+          <label for="settingsEmail">Email (Terdaftar)</label>
+          <input type="email" id="settingsEmail" class="input" readonly style="background:#efefef;">
+        </div>
+        <button type="submit" class="btn btn-primary w-full" id="saveSettingsBtn">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/map.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      initMainMap();
+      await checkAuth();
+      const displaySpan = document.getElementById('displayName');
+      if (displaySpan && displaySpan.innerText !== 'User') {
+        displaySpan.innerText = rapikanNama(displaySpan.innerText);
+      }
+      if (currentUser) {
+        const userRole = await getUserRole();
+        if (userRole === 'admin') {
+          document.getElementById('reportToiletBtn')?.classList.add('hidden');
+          document.getElementById('myReportsBtn')?.classList.add('hidden');
+        }
+      }
+
+      const pBtn = document.getElementById('profileBtn');
+      const pMenu = document.getElementById('profileMenu');
+      if (pBtn && pMenu) {
+        pBtn.onclick = (e) => {
+          e.stopPropagation();
+          pMenu.classList.toggle('show');
+        };
+        document.addEventListener('click', (e) => {
+          if (!pBtn.contains(e.target) && !pMenu.contains(e.target)) {
+            pMenu.classList.remove('show');
+          }
+        });
+      }
+
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) logoutBtn.onclick = handleLogout;
+
+      // Settings modal open
+      const settingsBtn = document.getElementById('openSettingsBtn');
+      if (settingsBtn) {
+        settingsBtn.onclick = () => {
+          setupSettingsModal();
+        };
+      }
+
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+      if (closeSettingsBtn) {
+        closeSettingsBtn.onclick = () => {
+          document.getElementById('settingsModalOverlay').classList.remove('show');
+        };
+      }
+
+      const fBtn = document.getElementById('filterDropdownBtn');
+      const fOpt = document.getElementById('filterOptions');
+      if (fBtn && fOpt) {
+        fBtn.onclick = (e) => {
+          e.stopPropagation();
+          fOpt.classList.toggle('show');
+        };
+        document.addEventListener('click', (e) => {
+          if (!fBtn.contains(e.target) && !fOpt.contains(e.target)) {
+            fOpt.classList.remove('show');
+          }
+        });
+      }
+
+      document.querySelectorAll('#filterOptions input[type="checkbox"]').forEach(box => {
+        box.onchange = () => {
+          const filter = box.dataset.filter;
+          if (box.checked) {
+            if (!activeFilters.includes(filter)) activeFilters.push(filter);
+          } else {
+            activeFilters = activeFilters.filter(f => f !== filter);
+          }
+          document.querySelector('.search-filter-bar')?.classList.toggle(
+            'has-active-filters',
+            activeFilters.length > 0
+          );
+          applyFilters();
+        };
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) searchInput.oninput = applyFilters;
+
+      const myLoc = document.getElementById('myLocationBtn');
+      if (myLoc) myLoc.onclick = getUserLocation;
+
+      const closeDesk = document.getElementById('detailCloseBtn');
+      if (closeDesk) closeDesk.onclick = hideToiletDetail;
+      const closeMob = document.getElementById('mobileDetailCloseBtn');
+      if (closeMob) closeMob.onclick = hideToiletDetail;
+
+      const routeBtnDesktop = document.getElementById('routeBtnDesktop');
+      const routeBtnMobile = document.getElementById('routeBtnMobile');
+
+      function openGoogleMapsRoute() {
+        // currentToilet diisi oleh fungsi showToiletDetail di map.js
+        if (currentToilet) {
+          const lat = currentToilet.latitude;
+          const lng = currentToilet.longitude;
+
+          // Format URL universal Google Maps Directions
+          const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+
+          // Buka di tab baru (di HP akan otomatis membuka aplikasi Google Maps jika terinstall)
+          window.open(mapsUrl, '_blank');
+        } else {
+          showToast('⚠️ Pilih toilet terlebih dahulu di peta.', 'warning');
+        }
+      }
+
+      if (routeBtnDesktop) routeBtnDesktop.addEventListener('click', openGoogleMapsRoute);
+      if (routeBtnMobile) routeBtnMobile.addEventListener('click', openGoogleMapsRoute);
+
+      setupSettingsModal();
+    });
+  </script>
+  <script>
+    function rapikanNama(namaAsli) {
+      let nama = namaAsli.split('@')[0];
+      nama = nama.replace(/\d+/g, '');
+      return nama.charAt(0).toUpperCase() + nama.slice(1);
+    };
+  </script>
+</body>
+
+</html>
